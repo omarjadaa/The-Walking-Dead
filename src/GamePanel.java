@@ -19,8 +19,12 @@ public class GamePanel extends JPanel implements KeyListener, MouseListener, Act
     private Timer timer;
     private Random random = new Random();
 
+    //Alle 4 richtung definieren
     private boolean up, down, left, right;
     private int score = 0;
+
+    private Image backgroundImage;
+
 
     public GamePanel(GameFrame frame, String playerName, HighscoreManager highscoreManager) {
         this.frame = frame;
@@ -47,8 +51,12 @@ public class GamePanel extends JPanel implements KeyListener, MouseListener, Act
     }
 
     private void spawnZombie() {
+
+       //Zombie erscheint irgendwo im Spielfeld
         int x = random.nextInt(800);
         int y = random.nextInt(600);
+
+        //Zufällig entscheiden für großer oder kleiner Zombie
         boolean big = random.nextBoolean();
         zombies.add(new Zombies(x, y, big ? 2 : 1));
     }
@@ -57,8 +65,14 @@ public class GamePanel extends JPanel implements KeyListener, MouseListener, Act
     protected void paintComponent(Graphics g) {
         super.paintComponent(g);
 
-        g.setColor(Color.DARK_GRAY);
-        g.fillRect(0, 0, getWidth(), getHeight());
+        // Hintergrundbild
+        backgroundImage = new ImageIcon("image/bg.png").getImage();
+
+        //Hintergrund zeichnen
+        g.drawImage(backgroundImage, 0, 0, getWidth(), getHeight(), null);
+
+
+
 
         player.draw(g);
 
@@ -74,11 +88,86 @@ public class GamePanel extends JPanel implements KeyListener, MouseListener, Act
             food.draw(g);
         }
 
+
+
+
+
+
+        // Spielername oben links
+
+        String nameText = "Player: " + playerName;
+
+        // Hintergrundbox
+        g.setColor(new Color(0, 0, 0, 150)); // halbtransparent schwarz
+        g.fillRoundRect(20, 20, 220, 40, 15, 15);
+
+        // Rahmen
         g.setColor(Color.WHITE);
-        g.drawString("Spieler: " + playerName, 10, 20);
-        g.drawString("Score: " + score, 10, 40);
-        g.drawString("Leben: " + player.getLives(), 10, 60);
-        g.drawString("Kills: " + player.getKills(), 10, 80);
+        g.drawRoundRect(20, 20, 220, 40, 15, 15);
+
+        // Text
+        g.setColor(Color.WHITE);
+        g.setFont(new Font("Arial", Font.BOLD, 22));
+        g.drawString(nameText, 30, 48);
+
+
+
+
+        //  HEALTH BAR
+
+        int maxHealth = 10;
+        int currentHealth = player.getLives();
+
+        int barWidth = 100;
+        int barHeight = 20;
+
+        // Position: Mitte oben
+
+        int x = (getWidth() - barWidth) / 2;
+        int y = 20;
+
+        // Rahmen
+
+        g.setColor(Color.WHITE);
+        g.drawRect(x - 2, y - 2, barWidth + 100, barHeight + 4);
+
+        // Hintergrund
+
+        g.setColor(Color.BLACK);
+        g.fillRect(x - 1, y - 1, barWidth + 2, barHeight + 2);
+
+        // Health-Füllung
+
+        float healthPercent = (float) currentHealth / maxHealth;
+        int filled = (int) (barWidth * healthPercent);
+
+        g.setColor(Color.RED);
+        g.fillRect(x, y, filled, barHeight);
+
+
+
+        // Score setting
+
+        g.setColor(new Color(0, 0, 0, 150));
+        g.fillRoundRect(20, 60, 160, 35, 15, 15);
+
+        g.setColor(Color.WHITE);
+        g.setFont(new Font("Arial", Font.BOLD, 22));
+        g.drawString("Score: " + score, 30, 85);
+
+
+
+       //  Kills setting
+
+        g.setColor(new Color(0, 0, 0, 150));
+        g.fillRoundRect(20, 105, 160, 35, 15, 15);
+
+        g.setColor(Color.WHITE);
+        g.setFont(new Font("Arial", Font.BOLD, 22));
+        g.drawString("Kills: " + player.getKills(), 30, 130);
+
+
+
     }
 
     @Override

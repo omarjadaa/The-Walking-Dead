@@ -6,11 +6,13 @@ public class GameFrame extends JFrame {
     private GamePanel gamePanel;
     private LoginManager loginManager;
     private HighscoreManager highscoreManager;
+    private String currentPlayerName;
+
 
     public GameFrame() {
-        setTitle("THE WALKING DEAD");
+        //setTitle("THE WALKING DEAD");
         setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
-        setSize(800, 600);
+        setSize(1000, 800);
         setLocationRelativeTo(null);
         setResizable(false);
 
@@ -25,62 +27,67 @@ public class GameFrame extends JFrame {
 
     // STARTMENÜ
 
-    public void showStartMenu() {
-        JPanel menu = new JPanel(new GridBagLayout());
-        menu.setBackground(Color.BLACK);
 
+    public void showStartMenu() {
+
+        BackgroundPanel menu = new BackgroundPanel("image/werbung.png");
+
+        //GridBagConstraints = ist ein Einstellungs Objekt für das Layout
         GridBagConstraints gbc = new GridBagConstraints();
-        gbc.insets = new Insets(15, 15, 15, 15);
+
+        //gbc = Regeln, wie ein Button oder Label im Fenster platziert wird.
+        gbc.insets = new Insets(20, 20, 20, 20);
         gbc.fill = GridBagConstraints.HORIZONTAL;
 
-        JLabel title = new JLabel("THE WALKING DEAD");
-        title.setFont(new Font("Impact", Font.BOLD, 48));
-        title.setForeground(Color.RED);
-        title.setHorizontalAlignment(SwingConstants.CENTER);
-
         JButton startBtn = new JButton("START");
-        JButton highscoreBtn = new JButton("Highscores");
-        JButton exitBtn = new JButton("Exit");
+        JButton highscoreBtn = new JButton("SCORE");
+        JButton exitBtn = new JButton("EXIT");
 
-        startBtn.setFont(new Font("Arial", Font.BOLD, 22));
-        highscoreBtn.setFont(new Font("Arial", Font.BOLD, 22));
-        exitBtn.setFont(new Font("Arial", Font.BOLD, 22));
+        startBtn.setFont(new Font("Arial", Font.BOLD, 18));
+        highscoreBtn.setFont(new Font("Arial", Font.BOLD, 18));
+        exitBtn.setFont(new Font("Arial", Font.BOLD, 18));
+
+        gbc.gridy = 1; menu.add(startBtn, gbc);
+        gbc.gridy = 2; menu.add(highscoreBtn, gbc);
+        gbc.gridy = 3; menu.add(exitBtn, gbc);
+
 
         startBtn.addActionListener(e -> {
             String name = loginManager.askPlayerName();
             startGame(name);
         });
 
-        highscoreBtn.addActionListener(e -> showHighscores());
-        exitBtn.addActionListener(e -> System.exit(0));
+        highscoreBtn.addActionListener(e ->
+                showHighscores());
 
-        gbc.gridy = 0;
-        menu.add(title, gbc);
+        exitBtn.addActionListener(e ->
+                System.exit(0));
 
-        gbc.gridy = 1;
-        menu.add(startBtn, gbc);
 
-        gbc.gridy = 2;
-        menu.add(highscoreBtn, gbc);
-
-        gbc.gridy = 3;
-        menu.add(exitBtn, gbc);
-
+         //Zeig jetzt dieses Panel an.
         setContentPane(menu);
+
+        //Berechne das Layout neu.
         revalidate();
+
+        //Zeichne alles neu. (Buttons sichtbar werden)
         repaint();
     }
+
+
 
 
     // SPIEL STARTEN
 
     public void startGame(String playerName) {
+        this.currentPlayerName = playerName; // <--- Name merken
         gamePanel = new GamePanel(this, playerName, highscoreManager);
         setContentPane(gamePanel);
         gamePanel.requestFocusInWindow();
         revalidate();
         repaint();
     }
+
 
 
     // HIGHSCORES
@@ -95,49 +102,46 @@ public class GameFrame extends JFrame {
     // GAME OVER MENÜ
 
     public void showGameOver(String playerName, int score) {
-        JPanel gameOver = new JPanel(new GridBagLayout());
-        gameOver.setBackground(Color.BLACK);
+
+        BackgroundPanel gameOver = new BackgroundPanel("image/gameover.png");
+        gameOver.setLayout(new GridBagLayout());
 
         GridBagConstraints gbc = new GridBagConstraints();
         gbc.insets = new Insets(20, 20, 20, 20);
 
-        JLabel title = new JLabel("GAME OVER");
-        title.setFont(new Font("Impact", Font.BOLD, 60));
-        title.setForeground(Color.RED);
+        gbc.gridx = 0;
+        gbc.weightx = 1;
+        gbc.anchor = GridBagConstraints.WEST;
 
         JLabel scoreLabel = new JLabel("Score: " + score);
         scoreLabel.setFont(new Font("Arial", Font.BOLD, 30));
         scoreLabel.setForeground(Color.WHITE);
 
-        JButton retryBtn = new JButton("PLAY AGAIN");
-        JButton menuBtn = new JButton("BACK TO MENU");
+        JButton retryBtn = new JButton("AGAIN");
+        JButton menuBtn = new JButton("HOME");
 
         retryBtn.setFont(new Font("Arial", Font.BOLD, 22));
         menuBtn.setFont(new Font("Arial", Font.BOLD, 22));
 
-        retryBtn.addActionListener(e -> {
-            String name = loginManager.askPlayerName();
-            startGame(name);
-        });
+
+        retryBtn.addActionListener(e -> startGame(currentPlayerName));
 
         menuBtn.addActionListener(e -> showStartMenu());
 
         gbc.gridy = 0;
-        gameOver.add(title, gbc);
-
-        gbc.gridy = 1;
         gameOver.add(scoreLabel, gbc);
 
-        gbc.gridy = 2;
+        gbc.gridy = 1;
         gameOver.add(retryBtn, gbc);
 
-        gbc.gridy = 3;
+        gbc.gridy = 2;
         gameOver.add(menuBtn, gbc);
 
         setContentPane(gameOver);
         revalidate();
         repaint();
     }
+
 
     public LoginManager getLoginManager() {
         return loginManager;

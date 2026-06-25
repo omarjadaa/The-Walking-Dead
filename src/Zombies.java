@@ -4,13 +4,22 @@ import java.awt.*;
 public class Zombies {
 
     private int x, y;
-    private int width = 50, height = 50;
+    private int width = 90, height = 90;
 
     private int hitsToDie;
 
-    private Image imageSmall;
-    private Image imageBig;
+    private Image imageSmallRight;
+    private Image imageSmallLeft;
+    private Image imageSmallUp;
+    private Image imageSmallDown;
+
+    private Image imageBigRight;
+    private Image imageBigLeft;
+    private Image imageBigUp;
+    private Image imageBigDown;
+
     private Image currentImage;
+
 
     public Zombies(int x, int y, int hitsToDie) {
         this.x = x;
@@ -18,34 +27,61 @@ public class Zombies {
         this.hitsToDie = hitsToDie;
 
         // Bilder laden
-        imageSmall = new ImageIcon("image/zombie_small.png").getImage();
-        imageBig   = new ImageIcon("image/zombie_big.png").getImage();
+
+        imageSmallRight    = new ImageIcon("image/zombie_small_right.png").getImage();
+        imageSmallLeft    = new ImageIcon("image/zombie_small_left.png").getImage();
+        imageSmallUp    = new ImageIcon("image/zombie_small_up.png").getImage();
+        imageSmallDown    = new ImageIcon("image/zombie_small_down.png").getImage();
+
+        imageBigRight = new ImageIcon("image/zombie_big_right.png").getImage();
+        imageBigLeft  = new ImageIcon("image/zombie_big_left.png").getImage();
+        imageBigUp    = new ImageIcon("image/zombie_big_up.png").getImage();
+        imageBigDown  = new ImageIcon("image/zombie_big_down.png").getImage();
+
 
         // Welches Bild?
-        currentImage = (hitsToDie == 2) ? imageBig : imageSmall;
+
+        currentImage = (hitsToDie == 2) ? imageBigDown : imageSmallDown;
+
+
     }
 
     public void update(Player player) {
 
-        // Geschwindigkeit abhängig vom Zombie-Typ
-
-            int speed = (hitsToDie == 1) ? 2 : 1;
-        // kleiner Zombie = 2, großer Zombie = 1
+        int speed = (hitsToDie == 1) ? 2 : 1;
 
         Rectangle p = player.getBounds();
 
-        if (p.x > x) x += speed;
-        if (p.x < x) x -= speed;
-        if (p.y > y) y += speed;
-        if (p.y < y) y -= speed;
+        // Bewegung + Richtung
+
+        if (p.x > x) {
+            x += speed;
+            currentImage = (hitsToDie == 2) ? imageBigRight : imageSmallRight;
+        }
+        if (p.x < x) {
+            x -= speed;
+            currentImage = (hitsToDie == 2) ? imageBigLeft : imageSmallLeft;
+        }
+        if (p.y > y) {
+            y += speed;
+            currentImage = (hitsToDie == 2) ? imageBigDown : imageSmallDown;
+        }
+        if (p.y < y) {
+            y -= speed;
+            currentImage = (hitsToDie == 2) ? imageBigUp : imageSmallUp;
+        }
     }
+
+
 
     public void hit() {
         hitsToDie--;
         if (hitsToDie == 1) {
-            currentImage = imageSmall; // großer Zombie wird klein
+            currentImage = imageSmallDown;
         }
     }
+
+
 
     public boolean isDead() {
         return hitsToDie <= 0;

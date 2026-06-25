@@ -3,31 +3,63 @@ import java.awt.*;
 
 public class Player {
 
+
+
+    //  feste und begrenzte Werte definieren
     public enum Direction { UP, DOWN, LEFT, RIGHT }
 
     private int x, y;
-    private int width = 50, height = 50;
+    private int width = 100, height = 100;
 
-    private int lives = 10;
+    private int lives = 20;
     private int kills = 0;
 
-    private Image image;
+    // Vier Bilder für jede Richtung definieren
+    private Image imgRight;
+    private Image imgLeft;
+    private Image imgUp;
+    private Image imgDown;
+
+    // Das aktuell sichtbare Bild
+    private Image currentImage;
+
     private Direction direction = Direction.RIGHT;
 
     public Player(int x, int y) {
         this.x = x;
         this.y = y;
-        image = new ImageIcon("image/player.png").getImage();
+
+        // Bilder laden
+        imgRight = new ImageIcon("image/player_right.png").getImage();
+        imgLeft  = new ImageIcon("image/player_left.png").getImage();
+        imgUp    = new ImageIcon("image/player_up.png").getImage();
+        imgDown  = new ImageIcon("image/player_down.png").getImage();
+
+        // Startbild
+        currentImage = imgRight;
     }
 
     public void move(int dx, int dy) {
         x += dx;
         y += dy;
 
-        if (dx > 0) direction = Direction.RIGHT;
-        if (dx < 0) direction = Direction.LEFT;
-        if (dy < 0) direction = Direction.UP;
-        if (dy > 0) direction = Direction.DOWN;
+        // Richtung bestimmen + Bild wechseln
+        if (dx > 0) {
+            direction = Direction.RIGHT;
+            currentImage = imgRight;
+        }
+        if (dx < 0) {
+            direction = Direction.LEFT;
+            currentImage = imgLeft;
+        }
+        if (dy < 0) {
+            direction = Direction.UP;
+            currentImage = imgUp;
+        }
+        if (dy > 0) {
+            direction = Direction.DOWN;
+            currentImage = imgDown;
+        }
     }
 
     public void bitten() {
@@ -59,21 +91,7 @@ public class Player {
     }
 
     public void draw(Graphics g) {
-        Graphics2D g2 = (Graphics2D) g;
-
-        double rotation = switch (direction) {
-            case RIGHT -> 0;
-            case LEFT  -> Math.PI;
-            case UP    -> -Math.PI / 2;
-            case DOWN  -> Math.PI / 2;
-        };
-
-        int centerX = x + width / 2;
-        int centerY = y + height / 2;
-
-        g2.rotate(rotation, centerX, centerY);
-        g2.drawImage(image, x, y, width, height, null);
-        g2.rotate(-rotation, centerX, centerY);
+        g.drawImage(currentImage, x, y, width, height, null);
     }
 
     public int getX() { return x; }

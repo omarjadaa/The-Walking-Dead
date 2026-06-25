@@ -19,25 +19,39 @@ public class HighscoreManager {
     }
 
     public void loadHighscores() {
+
+        //Liste leeren
         highscores.clear();
+
+        //Datei prüfen
         File file = new File(filePath);
         if (!file.exists()) return;
 
+        //Datei öffnen und Zeile für Zeile lesen
         try (BufferedReader br = new BufferedReader(new FileReader(file))) {
             String line;
             while ((line = br.readLine()) != null) {
+
+                //Zeile aufteilen
                 String[] parts = line.split(";");
                 if (parts.length == 2) {
                     try {
                         String name = parts[0];
+
+                        //Score in Zahl umwandeln
                         int score = Integer.parseInt(parts[1]);
+
+                        //Highscore speichern
                         highscores.add(new HighscoreEntry(name, score));
                     } catch (NumberFormatException e) {
                         System.err.println("Ungültiger Score: " + line);
                     }
                 }
             }
+            //Liste sortieren
             Collections.sort(highscores);
+
+            //Fehler abfangen
         } catch (IOException e) {
             System.err.println("Fehler beim Lesen der Highscore-Datei: " + e.getMessage());
         }
@@ -65,9 +79,6 @@ public class HighscoreManager {
         return sb.toString();
     }
 }
-
-
-// Hilfsklasse im selben File oder extra Datei
 
 
 class HighscoreEntry implements Comparable<HighscoreEntry> {
